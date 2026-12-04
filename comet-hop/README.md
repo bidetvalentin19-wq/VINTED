@@ -63,3 +63,14 @@ Le serveur est dans le dossier `server/` (Node.js). Le plus simple : **Render.co
 5. Refais le zip et renvoie-le sur CrazyGames.
 
 Sur l'offre gratuite, le serveur s'endort après 15 minutes et les scores sont effacés à chaque redémarrage. Vercel ne marche pas (pas de WebSocket).
+
+## Images pour CrazyGames
+
+Dans `promo/` :
+- `cover-1920x1080.png` : image paysage 16:9
+- `cover-800x1200.png` : image portrait 2:3
+- `cover-800x800.png` : image carrée 1:1
+- `logo.png` : logo du jeu, fond transparent (1200×560)
+
+Elles sont dessinées par `promo/cover.html` avec le style du jeu (mêmes planètes, comète et police).
+Pour les refaire en une autre taille : ouvre `cover.html?w=LARGEUR&h=HAUTEUR` (ou `?logo=1`) dans Chrome et fais une capture.

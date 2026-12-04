@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Comet Hop cover</title>
+<style>
+/* Images de présentation pour CrazyGames, dessinées avec le style du jeu.
+   cover.html?w=1920&h=1080  |  ?w=800&h=1200  |  ?w=800&h=800  |  ?logo=1 (logo seul, fond transparent) */
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(fredoka.woff2) format("woff2")}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script>
+const q=new URLSearchParams(location.search),LOGO=q.has('logo');
+const W=+(q.get('w')||(LOGO?1200:1920)),H=+(q.get('h')||(LOGO?560:1080));
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const U=Math.min(W,H)/800;            // unité de taille
+const portrait=H>W*1.2,landscape=W>H*1.2;
+
+function planet(x,y,r,c1,c2,ring){g.save();g.translate(x,y);
+ // halo
+ const h=g.createRadialGradient(0,0,r*0.8,0,0,r*1.8);h.addColorStop(0,c1+'55');h.addColorStop(1,c1+'00');g.fillStyle=h;g.beginPath();g.arc(0,0,r*1.8,0,7);g.fill();
+ if(ring){g.save();g.rotate(-0.4);g.scale(1,0.28);g.strokeStyle=c1;g.globalAlpha=0.55;g.lineWidth=r*0.16;g.beginPath();g.arc(0,0,r*1.6,Math.PI,2*Math.PI);g.stroke();g.restore();}
+ const gr=g.createRadialGradient(-r*0.35,-r*0.35,r*0.1,0,0,r);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ g.save();g.clip();g.globalAlpha=0.18;g.fillStyle='#000';for(let i=0;i<5;i++){g.beginPath();g.arc((rnd()-0.5)*r*1.4,(rnd()-0.5)*r*1.4,r*(0.1+rnd()*0.18),0,7);g.fill();}
+ g.globalAlpha=0.28;g.fillStyle='#fff';g.beginPath();g.ellipse(-r*0.35,-r*0.4,r*0.32,r*0.18,-0.6,0,7);g.fill();g.restore();
+ if(ring){g.save();g.rotate(-0.4);g.scale(1,0.28);g.strokeStyle=c1;g.globalAlpha=0.8;g.lineWidth=r*0.16;g.beginPath();g.arc(0,0,r*1.6,0,Math.PI);g.stroke();g.restore();}
+ g.restore();}
+function star(x,y,r,rot){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='#ffd23f';g.shadowColor='#ffd23f';g.shadowBlur=r*1.4;g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*0.45:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();g.fill();g.restore();}
+function title(cx,cy,size,twoLines){g.save();g.textAlign='center';g.textBaseline='middle';g.font=`700 ${size}px Fredoka`;
+ const lines=twoLines?['Comet','Hop']:['Comet Hop'],lh=size*0.92,y0=cy-(lines.length-1)*lh/2;
+ lines.forEach((t,i)=>{const y=y0+i*lh;
+  g.lineJoin='round';g.strokeStyle='#120a2e';g.lineWidth=size*0.16;g.strokeText(t,cx,y+size*0.06);   // ombre épaisse
+  g.strokeStyle='#2b1670';g.lineWidth=size*0.12;g.strokeText(t,cx,y);
+  const gr=g.createLinearGradient(0,y-size*0.45,0,y+size*0.45);gr.addColorStop(0.15,'#ffffff');gr.addColorStop(1,'#4ef0ff');
+  g.shadowColor='rgba(78,240,255,.6)';g.shadowBlur=size*0.25;g.fillStyle=gr;g.fillText(t,cx,y);g.shadowBlur=0;});
+ g.restore();}
+
+function draw(){
+if(LOGO){
+ // logo : titre + petite comète, fond transparent
+ g.font='700 100px Fredoka';const per=g.measureText('Comet Hop').width/100;
+ const size=Math.min(H*0.6,W*0.8/per);const tw=per*size;
+ title(W*0.47,H*0.56,size,false);
+ const cx=W*0.47+tw/2+size*0.02,cy=H*0.56-size*0.62;
+ for(let i=24;i>=0;i--){const k=1-i/24;g.globalAlpha=k*0.7;g.fillStyle=`hsl(${185+i*3},100%,60%)`;g.beginPath();g.arc(cx-i*size*0.035,cy+i*size*0.02,(0.02+k*0.06)*size,0,7);g.fill();}
+ g.globalAlpha=1;g.shadowColor='#4ef0ff';g.shadowBlur=size*0.2;g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,size*0.08,0,7);g.fill();
+} else {
+ // fond
+ const bg=g.createLinearGradient(0,0,W*0.3,H);bg.addColorStop(0,'#0b0620');bg.addColorStop(0.55,'#2a0f4a');bg.addColorStop(1,'#5a1240');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const neb=g.createRadialGradient(W*0.75,H*0.25,0,W*0.75,H*0.25,Math.max(W,H)*0.6);neb.addColorStop(0,'rgba(78,240,255,.18)');neb.addColorStop(1,'rgba(78,240,255,0)');g.fillStyle=neb;g.fillRect(0,0,W,H);
+ for(let i=0;i<W*H/2500;i++){g.globalAlpha=0.3+rnd()*0.7;g.fillStyle='#fff';const s=rnd()*2.2*U+0.5;g.fillRect(rnd()*W,rnd()*H,s,s);}g.globalAlpha=1;
+ // planètes : un chemin en zigzag qui monte
+ const P=landscape?[[0.12,0.84,120,'#ff4f9a','#7a1650',0],[0.4,0.66,95,'#4ef0ff','#105a8a',1],[0.66,0.84,100,'#7dff6a','#106b3a',0],[0.89,0.62,130,'#ffd23f','#a3480a',1],[0.56,0.1,62,'#b98cff','#3c1d8a',0]]
+  :portrait?[[0.25,0.9,110,'#ff4f9a','#7a1650',0],[0.74,0.7,95,'#4ef0ff','#105a8a',1],[0.28,0.47,85,'#7dff6a','#106b3a',0],[0.86,0.05,95,'#ffd23f','#a3480a',1]]
+  :[[0.18,0.86,100,'#ff4f9a','#7a1650',0],[0.8,0.72,115,'#4ef0ff','#105a8a',1],[0.85,0.14,85,'#ffd23f','#a3480a',0],[0.12,0.2,60,'#7dff6a','#106b3a',1]];
+ // anneaux de capture
+ g.setLineDash([10*U,14*U]);g.lineWidth=3*U;g.strokeStyle='rgba(255,255,255,.22)';
+ for(const p of P){g.beginPath();g.arc(p[0]*W,p[1]*H,p[2]*U*1.55,0,7);g.stroke();}g.setLineDash([]);
+ for(const p of P)planet(p[0]*W,p[1]*H,p[2]*U,p[3],p[4],p[5]);
+ // comète qui saute de la 1re à la 2e planète, avec une traînée arc-en-ciel
+ const a=P[0],b=P[1],ax=a[0]*W+a[2]*U*1.2,ay=a[1]*H-a[2]*U*0.9,bx=lerp(ax,b[0]*W,0.5),by=lerp(ay,b[1]*H-b[2]*U*1.4,0.5);
+ function lerp(p,q,t){return p+(q-p)*t;}
+ const N=50;for(let i=N;i>=0;i--){const k=i/N,x=lerp(ax-60*U,bx,1-k),y=lerp(ay+40*U,by,1-k)+Math.sin(k*3)*8*U;g.globalAlpha=(1-k)*0.85;g.fillStyle=`hsl(${(i*9)%360},100%,62%)`;g.beginPath();g.arc(x,y,(4+(1-k)*16)*U,0,7);g.fill();}
+ g.globalAlpha=1;g.save();g.shadowColor='#4ef0ff';g.shadowBlur=50*U;g.fillStyle='#fff';g.beginPath();g.arc(bx,by,24*U,0,7);g.fill();g.restore();
+ g.fillStyle='#4ef0ff';g.beginPath();g.arc(bx+6*U,by+6*U,14*U,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(bx-6*U,by-6*U,8*U,0,7);g.fill();
+ // étincelles PARFAIT autour de la comète
+ for(let i=0;i<14;i++){const an=i/14*6.28,d=(46+rnd()*30)*U;g.globalAlpha=0.9;g.fillStyle=i%2?'#ffd23f':'#fff';g.beginPath();g.arc(bx+Math.cos(an)*d,by+Math.sin(an)*d,(2+rnd()*3)*U,0,7);g.fill();}g.globalAlpha=1;
+ // étoiles à ramasser
+ const ST=landscape?[[0.24,0.32],[0.47,0.67],[0.74,0.6],[0.7,0.22]]:portrait?[[0.5,0.6],[0.55,0.33],[0.18,0.68]]:[[0.5,0.62],[0.45,0.1],[0.6,0.9]];
+ ST.forEach((s,i)=>star(s[0]*W,s[1]*H,(20+i*3)*U,i));
+ // titre
+ if(landscape)title(W*0.5,H*0.36,H*0.2,false);
+ else if(portrait)title(W*0.5,H*0.28,W*0.24,true);
+ else title(W*0.5,H*0.4,W*0.2,true);
+}
+}
+document.fonts.load('700 80px Fredoka').then(()=>{draw();document.title='ready';});
+</script></body></html>

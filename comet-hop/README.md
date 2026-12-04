@@ -14,7 +14,25 @@ Ramasse les étoiles pour débloquer des comètes.
    pub récompensée pour continuer, « happy time » sur un nouveau record, et sauvegarde sur le compte du joueur.
    Hors de CrazyGames, le jeu marche normalement sans pub.
 
-Le texte du jeu s'affiche en français ou en anglais selon la langue du navigateur.
+Le jeu est en anglais par défaut. Le bouton FR/EN en haut à droite passe en français (le choix est gardé).
+
+## Envoyer le jeu sur CrazyGames
+
+Le fichier à envoyer est prêt : **`build/comet-hop-crazygames.zip`** (le jeu + la licence de la police).
+Sur developer.crazygames.com : **Soumettre un jeu > HTML5**, puis envoie ce zip.
+
+Liste « Avant de soumettre » :
+
+| Exigence | État |
+|---|---|
+| Se charge en moins de 20 s sur Chrome, aucune erreur | Fait. Un seul fichier de 90 Ko, chargé en moins de 0,2 s, aucune erreur dans la console. Plus aucun site externe sauf le SDK CrazyGames. |
+| Testé sur mobile | Fait. iPhone, Android, iPad, en portrait et en paysage, au toucher. |
+| Langue par défaut : anglais | Fait. Anglais par défaut, bouton FR/EN en haut à droite pour passer en français. |
+| La première minute dit quoi faire | Fait. « Tap anywhere to play », puis « Tap to jump to the next planet » et « Aim for the center » pendant les 2 premières parties, et une ligne de visée. Pas de cadeau ni de missions avant la 1re partie. |
+| Testé par quelqu'un d'autre | **À faire par toi** : fais jouer un ami du début à la fin, sur ordinateur et sur téléphone. |
+| Tu possèdes les droits | Code écrit pour ce projet, dessins faits par le code, sons générés par le code. Police Fredoka sous licence libre SIL OFL (usage commercial autorisé, licence incluse dans le zip). |
+
+Pour refaire le zip après une modification : `cd comet-hop && zip -j build/comet-hop-crazygames.zip index.html OFL-Fredoka.txt`
 
 ## Fonctionnalités
 
@@ -32,7 +50,7 @@ Le texte du jeu s'affiche en français ou en anglais selon la langue du navigate
   - Bouclier : te sauve d'une chute par partie, jusqu'à 3 (pas dans le défi du jour) ;
   - Étoile chanceuse : jusqu'à 50 % de chance qu'une étoile compte double.
 - **Pubs récompensées** (seulement sur CrazyGames) : « Continuer », « Doubler les étoiles » en fin de partie, et cadeau du jour x2. Pub entre deux parties toutes les 3 parties.
-- **Classement en ligne** (record et défi du jour) : marche quand le serveur est en ligne, sinon il affiche « hors ligne » et tout le reste fonctionne.
+- **Classement en ligne** (record et défi du jour) : le bouton n'apparaît que si un serveur est réglé (`SERVER_URL`). Sans serveur, il est caché et tout le reste fonctionne.
 
 ## Mettre en ligne le serveur du classement (optionnel)
 

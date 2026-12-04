@@ -73,7 +73,11 @@ input:focus{outline:none;border-color:var(--cy)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(6px)}
 .downbox{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);text-align:center;background:var(--card);border:2px solid var(--pk);border-radius:20px;padding:14px 18px;width:min(340px,92vw);pointer-events:none}
 .downbox b{font-size:40px;color:var(--pk);display:block}
+/* pas de barres de défilement visibles (on peut quand même faire défiler) */
+*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none}
+.ui,.card,ol.lb{overflow-x:hidden}.card .miss{width:100%}
 @media(max-height:760px){h1{font-size:50px}.ui{gap:12px;padding:12px}.stack{gap:14px}.btn{min-height:48px;font-size:19px}.miss li{padding:6px 12px}}
+@media(max-height:560px){#missO,#missT{display:none}.big{font-size:52px}.card{padding:16px}.stat b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.new{animation:none}.toast{transition:none}}
 </style>
 </head>
@@ -185,17 +189,17 @@ const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1
 let SV;
 function loadSave(){SV={best:store.get('ch_best',0),stars:store.get('ch_stars',0),owned:store.get('ch_owned',[0]),skin:store.get('ch_skin',0),runs:store.get('ch_runs',0),muted:store.get('ch_muted',false),
  name:store.get('ch_name','Comet'+Math.floor(1000+Math.random()*9000)),missions:store.get('ch_miss',null),mlvl:store.get('ch_mlvl',0),daily:store.get('ch_daily',{d:0,b:0})};
- if(!SV.missions)SV.missions=[newMission([]),null,null].map((m,i,a)=>m||newMission(a.filter(Boolean)));
- SV.missions=SV.missions.map((m,i,a)=>m||newMission(a.filter(Boolean)));
+ if(!Array.isArray(SV.missions))SV.missions=[null,null,null];SV.missions=SV.missions.filter((m,i,a)=>m&&a.findIndex(o=>o&&o.k===m.k)===i);fillMissions();
  AU.muted=SV.muted;updCoins();}
 function persist(){store.set('ch_best',SV.best);store.set('ch_stars',SV.stars);store.set('ch_owned',SV.owned);store.set('ch_skin',SV.skin);store.set('ch_runs',SV.runs);store.set('ch_muted',AU.muted);store.set('ch_name',SV.name);store.set('ch_miss',SV.missions);store.set('ch_mlvl',SV.mlvl);store.set('ch_daily',SV.daily);}
 
 /* ---------- Missions ---------- */
 const MT={score:{b:10,g:6,fr:'Atteins {n} points en une partie',en:'Reach {n} points in one run',max:1},perfect:{b:5,g:4,fr:'Réussis {n} PARFAIT',en:'Land {n} PERFECTs'},stars:{b:8,g:6,fr:'Ramasse {n} étoiles',en:'Collect {n} stars'},combo:{b:3,g:1,fr:'Fais un combo x{n}',en:'Reach a x{n} combo',max:1},double:{b:2,g:2,fr:'Fais {n} sauts doubles',en:'Do {n} double hops'},runs:{b:3,g:2,fr:'Joue {n} parties',en:'Play {n} runs'},zone:{b:2,g:1,fr:'Atteins la zone {n}',en:'Reach zone {n}',max:1}};
+function fillMissions(){for(let i=0;i<3;i++)if(!SV.missions[i])SV.missions[i]=newMission(SV.missions.filter(Boolean));}
 function newMission(others){const used=others.map(m=>m.k);const ks=Object.keys(MT).filter(k=>!used.includes(k));const k=ks[Math.floor(Math.random()*ks.length)];const lvl=SV?SV.mlvl:0;const t=MT[k];return{k,n:t.b+t.g*Math.floor(lvl/2),p:0,rw:10+lvl*4};}
 function mText(m){return(FR?MT[m.k].fr:MT[m.k].en).replace('{n}',m.n);}
 function mProg(k,v){if(!SV)return;let done=false;SV.missions.forEach((m,i)=>{if(m.k!==k)return;m.p=MT[k].max?Math.max(m.p,v):m.p+v;if(m.p>=m.n){done=true;SV.stars+=m.rw;toast(`${TX.mission} +${m.rw} ★`);sfx.best();SV.mlvl++;SV.missions[i]=null;}});
- if(done){SV.missions=SV.missions.map((m,i,a)=>m||newMission(a.filter(Boolean)));updCoins();persist();}}
+ if(done){fillMissions();updCoins();persist();}}
 function renderMissions(id){$(id).innerHTML=SV.missions.map(m=>`<li><div>${esc(mText(m))}<span class="rw">+${m.rw} ★</span></div><div class="bar"><b style="width:${Math.min(100,m.p/m.n*100)}%"></b></div></li>`).join('');}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastTO;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>e.classList.remove('on'),2200);}

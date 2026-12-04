@@ -32,6 +32,10 @@ Liste « Avant de soumettre » :
 | Testé par quelqu'un d'autre | **À faire par toi** : fais jouer un ami du début à la fin, sur ordinateur et sur téléphone. |
 | Tu possèdes les droits | Code écrit pour ce projet, dessins faits par le code, sons générés par le code. Police Fredoka sous licence libre SIL OFL (usage commercial autorisé, licence incluse dans le zip). |
 
+Pause : touche **P** (pas Échap, qui ferme le plein écran sur CrazyGames).
+
+Règles complètes et dossier de dépôt : voir `../CRAZYGAMES.md`.
+
 Pour refaire le zip après une modification : `cd comet-hop && zip -j build/comet-hop-crazygames.zip index.html OFL-Fredoka.txt`
 
 ## Fonctionnalités
@@ -49,7 +53,7 @@ Pour refaire le zip après une modification : `cd comet-hop && zip -j build/come
   - Aimant à étoiles (5 niveaux) ;
   - Bouclier : te sauve d'une chute par partie, jusqu'à 3 (pas dans le défi du jour) ;
   - Étoile chanceuse : jusqu'à 50 % de chance qu'une étoile compte double.
-- **Pubs récompensées** (seulement sur CrazyGames) : « Continuer », « Doubler les étoiles » en fin de partie, et cadeau du jour x2. Pub entre deux parties toutes les 3 parties.
+- **Pubs** : coupées pour le Basic Launch (`const ADS=false;` en haut du script). Au Full Launch, passe-la à `true` : « Continuer », « Doubler les étoiles », cadeau du jour x2, et une pub entre deux parties toutes les 3 parties (jamais juste après une offre « Continuer »).
 - **Classement en ligne** (record et défi du jour) : le bouton n'apparaît que si un serveur est réglé (`SERVER_URL`). Sans serveur, il est caché et tout le reste fonctionne.
 
 ## Mettre en ligne le serveur du classement (optionnel)
@@ -74,6 +78,6 @@ Tout est dans `promo/crazygames/`, numéroté dans l'ordre du formulaire :
 5. `5-video-portrait-1080x1620.mp4` : Vidéo portrait 2:3 (18 s, sans son)
 - `logo-transparent-1200x560.png` : logo, si on te le demande
 
-Les images sont dessinées par `promo/cover.html` avec le style du jeu. Les vidéos montrent une vraie partie à vitesse réelle
+Les images sont dessinées par `promo/cover.html` avec le style du jeu (`node promo/render-covers.cjs` les refait toutes). Vidéos : `node promo/record-video.cjs 1920 1080 /tmp/L 516` puis `promo/make-video.sh` (mode d'emploi dans ces fichiers). Les vidéos montrent une vraie partie à vitesse réelle
 (un robot joue comme un bon joueur), commencent par l'image de couverture, sans son, sans curseur et sans texte publicitaire,
 comme le demandent les règles CrazyGames.

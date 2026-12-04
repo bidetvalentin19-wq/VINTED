@@ -101,6 +101,7 @@ input:focus{outline:none;border-color:var(--cy)}
 <div class="top"><button class="ico" id="pauseB" aria-label="Pause">II</button><span style="display:flex;gap:8px"><button class="ico" id="langB" aria-label="Language"></button><button class="ico" id="muteB" aria-label="Sound">♪</button></span></div>
 <div class="coins" id="coinsHud"></div>
 <div class="toast" id="toast"></div>
+<div id="adBlock" class="hide" style="position:fixed;inset:0;z-index:9"></div>
 
 <div class="ui" id="title">
   <h1>Comet <br>Hop</h1>
@@ -167,19 +168,23 @@ input:focus{outline:none;border-color:var(--cy)}
 /* ============ RÉGLAGE : adresse du serveur du classement en ligne ============
    Exemple : 'wss://comet-hop.onrender.com'. Vide = classement « hors ligne », tout le reste marche. */
 const SERVER_URL='';
+/* ============ RÉGLAGE : publicités ============
+   false pendant le « Basic Launch » de CrazyGames (les pubs y sont coupées : un bouton « pub » qui ne donne rien = jeu refusé).
+   Passe à true seulement quand CrazyGames annonce le « Full Launch ». */
+const ADS=false;
 
 /* ---------- Langue ---------- */
 // Langue : anglais par défaut (règle CrazyGames). Le bouton FR/EN en haut change la langue.
 let LANG='en';try{LANG=localStorage.getItem('ch_lang')==='fr'?'fr':'en';}catch(e){}
 const FR=LANG==='fr';
-const TX=FR?{hint:'Touche l\'écran pour jouer',tut1:'Touche pour sauter vers la planète suivante',tut2:'Vise le centre : PARFAIT = plus de points',play:'Jouer',daily:'Défi du jour',lb:'Classement',shop:'Boutique',score:'Score',best:'Record',stars:'Étoiles',again:'Rejouer',cont:'Continuer (pub)',dbl:n=>`Doubler : +${n} ★ (pub)`,menu:'Menu',newb:'Nouveau record !',back:'Retour',pause:'Pause',resume:'Reprendre',quit:'Quitter',perfect:'PARFAIT',skip:'SAUT DOUBLE',almost:'Presque !',almostL:n=>`Presque ! Il manquait ${n} px`,zone:'ZONE',mission:'Mission accomplie',rank:n=>`Classement mondial : #${n}`,dailyRank:n=>`Défi du jour : #${n}`,tabSolo:'Record',tabDaily:"Aujourd'hui",name:'Ton pseudo',offline:'Classement hors ligne pour le moment.',empty:'Personne pour le moment. Sois le premier !',dailyBest:n=>`Ton meilleur aujourd'hui : ${n}`,
+const TX=FR?{hint:'Touche l\'écran pour jouer',tut1:'Touche pour sauter vers la planète suivante',tut2:'Vise le centre : PARFAIT = plus de points',play:'Jouer',daily:'Défi du jour',lb:'Classement',shop:'Boutique',score:'Score',best:'Record',stars:'Étoiles',again:'Rejouer',cont:'▶ Continuer (pub)',dbl:n=>`▶ Doubler : +${n} ★ (pub)`,menu:'Menu',newb:'Nouveau record !',back:'Retour',pause:'Pause',resume:'Reprendre',quit:'Quitter',perfect:'PARFAIT',skip:'SAUT DOUBLE',almost:'Presque !',almostL:n=>`Presque ! Il manquait ${n} px`,zone:'ZONE',mission:'Mission accomplie',rank:n=>`Classement mondial : #${n}`,dailyRank:n=>`Défi du jour : #${n}`,tabSolo:'Record',tabDaily:"Aujourd'hui",name:'Ton pseudo',offline:'Classement hors ligne pour le moment.',empty:'Personne pour le moment. Sois le premier !',dailyBest:n=>`Ton meilleur aujourd'hui : ${n}`,
  lvl:n=>`Niveau ${n}`,next:(n,w)=>`Niv. ${n} : ${w}`,xp:n=>`+${n} XP`,lvlUp:n=>`NIVEAU ${n} ! `,newSkin:'nouvelle comète',newFx:'nouvel effet',starsR:n=>`${n} ★`,tabSk:'Comètes',tabFx:'Effets',tabUp:'Bonus',lockL:n=>`Niv. ${n}`,max:'MAX',buy:p=>`★ ${p}`,
- gift:'Cadeau du jour',giftDay:(d)=>`Jour ${d} · reviens demain pour plus`,claim:n=>`Récupérer +${n} ★`,giftDbl:n=>`x2 : +${2*n} ★ (pub)`,day:'J',streak:n=>`Défi du jour · 🔥 ${n}`,dailyBonus:n=>`Défi du jour réussi +${n} ★`,shield:'BOUCLIER !',lucky:'x2',ghost:'Record',
+ gift:'Cadeau du jour',giftDay:(d)=>`Jour ${d} · reviens demain pour plus`,claim:n=>`Récupérer +${n} ★`,giftDbl:n=>`▶ x2 : +${2*n} ★ (pub)`,day:'J',streak:n=>`Défi du jour · 🔥 ${n}`,dailyBonus:n=>`Défi du jour réussi +${n} ★`,shield:'BOUCLIER !',lucky:'x2',ghost:'Record',
  FX:['Classique','Confettis','Étincelles','Étoiles'],
  UP:[{n:'Aimant à étoiles',d:'Attire les étoiles proches'},{n:'Bouclier',d:'Te sauve d\'une chute par partie (pas dans le défi)'},{n:'Étoile chanceuse',d:'Chance qu\'une étoile compte double'}]}
- :{hint:'Tap anywhere to play',tut1:'Tap to jump to the next planet',tut2:'Aim for the center: PERFECT = more points',play:'Play',daily:'Daily challenge',lb:'Leaderboard',shop:'Shop',score:'Score',best:'Best',stars:'Stars',again:'Play again',cont:'Continue (ad)',dbl:n=>`Double: +${n} ★ (ad)`,menu:'Menu',newb:'New best!',back:'Back',pause:'Paused',resume:'Resume',quit:'Quit',perfect:'PERFECT',skip:'DOUBLE HOP',almost:'So close!',almostL:n=>`So close! Missed by ${n} px`,zone:'ZONE',mission:'Mission complete',rank:n=>`World rank: #${n}`,dailyRank:n=>`Daily rank: #${n}`,tabSolo:'All time',tabDaily:'Today',name:'Your name',offline:'Leaderboard offline for now.',empty:'Nobody yet. Be the first!',dailyBest:n=>`Your best today: ${n}`,
+ :{hint:'Tap anywhere to play',tut1:'Tap to jump to the next planet',tut2:'Aim for the center: PERFECT = more points',play:'Play',daily:'Daily challenge',lb:'Leaderboard',shop:'Shop',score:'Score',best:'Best',stars:'Stars',again:'Play again',cont:'▶ Continue (ad)',dbl:n=>`▶ Double: +${n} ★ (ad)`,menu:'Menu',newb:'New best!',back:'Back',pause:'Paused',resume:'Resume',quit:'Quit',perfect:'PERFECT',skip:'DOUBLE HOP',almost:'So close!',almostL:n=>`So close! Missed by ${n} px`,zone:'ZONE',mission:'Mission complete',rank:n=>`World rank: #${n}`,dailyRank:n=>`Daily rank: #${n}`,tabSolo:'All time',tabDaily:'Today',name:'Your name',offline:'Leaderboard offline for now.',empty:'Nobody yet. Be the first!',dailyBest:n=>`Your best today: ${n}`,
  lvl:n=>`Level ${n}`,next:(n,w)=>`Lv. ${n}: ${w}`,xp:n=>`+${n} XP`,lvlUp:n=>`LEVEL ${n}! `,newSkin:'new comet',newFx:'new effect',starsR:n=>`${n} ★`,tabSk:'Comets',tabFx:'Effects',tabUp:'Boosts',lockL:n=>`Lv. ${n}`,max:'MAX',buy:p=>`★ ${p}`,
- gift:'Daily gift',giftDay:(d)=>`Day ${d} · come back tomorrow for more`,claim:n=>`Claim +${n} ★`,giftDbl:n=>`x2: +${2*n} ★ (ad)`,day:'D',streak:n=>`Daily challenge · 🔥 ${n}`,dailyBonus:n=>`Daily challenge done +${n} ★`,shield:'SHIELD!',lucky:'x2',ghost:'Best',
+ gift:'Daily gift',giftDay:(d)=>`Day ${d} · come back tomorrow for more`,claim:n=>`Claim +${n} ★`,giftDbl:n=>`▶ x2: +${2*n} ★ (ad)`,day:'D',streak:n=>`Daily challenge · 🔥 ${n}`,dailyBonus:n=>`Daily challenge done +${n} ★`,shield:'SHIELD!',lucky:'x2',ghost:'Best',
  FX:['Classic','Confetti','Sparks','Stars'],
  UP:[{n:'Star magnet',d:'Pulls nearby stars to you'},{n:'Shield',d:'Saves you from one fall per run (not in daily)'},{n:'Lucky star',d:'Chance a star counts double'}]};
 const $=s=>document.getElementById(s);
@@ -198,7 +203,9 @@ const CG={sdk:null,ready:false};
 const cg={playing:false,sent:false,
  sync(){if(!CG.ready||this.sent===this.playing)return;try{if(this.playing)CG.sdk.game.gameplayStart();else CG.sdk.game.gameplayStop();this.sent=this.playing;}catch(e){}},
  start(){this.playing=true;this.sync();},stop(){this.playing=false;this.sync();},happy(){try{CG.ready&&CG.sdk.game.happytime();}catch(e){}},
- ad(type,done){if(!CG.ready){done(false);return;}try{CG.sdk.ad.requestAd(type,{adStarted:()=>AU.duck(true),adFinished:()=>{AU.duck(false);done(true);},adError:()=>{AU.duck(false);done(false);}});}catch(e){done(false);}}};
+ adsOk(){return ADS&&CG.ready&&!CG.noAds;},
+ ad(type,done){if(!this.adsOk()){done(false);return;}let busy=true;$('adBlock').classList.remove('hide');const end=ok=>{if(!busy)return;busy=false;$('adBlock').classList.add('hide');AU.duck(false);if(!ok&&type==='rewarded'){CG.noAds=true;$('contB').classList.add('hide');$('dblB').classList.add('hide');$('gDbl').classList.add('hide');}done(ok);};
+  try{CG.sdk.ad.requestAd(type,{adStarted:()=>AU.duck(true),adFinished:()=>end(true),adError:()=>end(false)});}catch(e){end(false);}}};
 
 /* ---------- Sauvegarde ---------- */
 const store={get(k,d){try{const v=(CG.ready&&CG.sdk.data)?CG.sdk.data.getItem(k):localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
@@ -413,17 +420,18 @@ function gameOver(){state='over';const nb=mode==='solo'&&score>SV.best;if(nb){SV
  $('oAlmost').textContent=almost?TX.almostL(almost):'';$('oAlmost').classList.toggle('hide',!almost);$('oRank').classList.add('hide');
  renderLvl('oLvl','oXp');$('oXpG').textContent=TX.xp(xpG);
  if(score>0)NET.send({t:'score',mode,s:score,name:SV.name,d:today()});
- renderMissions('missO');$('contB').classList.toggle('hide',usedCont||!CG.ready||score<3||mode!=='solo');
- $('dblB').textContent=TX.dbl(runStars);$('dblB').classList.toggle('hide',!CG.ready||runStars<1);show('over');}
+ renderMissions('missO');$('contB').classList.toggle('hide',usedCont||!cg.adsOk()||score<3||mode!=='solo');contOffered=!$('contB').classList.contains('hide');
+ $('dblB').textContent=TX.dbl(runStars);$('dblB').classList.toggle('hide',!cg.adsOk()||runStars<1);show('over');}
 NET.handlers.rank=m=>{if(state!=='over')return;$('oRank').textContent=m.mode==='daily'?TX.dailyRank(m.rank):TX.rank(m.rank);$('oRank').classList.remove('hide');};
 function revive(){usedCont=true;respawn();show(null);cg.start();}
-function again(){if(SV.runs%3===0&&CG.ready)cg.ad('midgame',()=>startRun(mode));else startRun(mode);}
+let contOffered=false;
+function again(){if(SV.runs%3===0&&!contOffered&&cg.adsOk())cg.ad('midgame',()=>startRun(mode));else startRun(mode);}
 
 /* ---------- Cadeau du jour ---------- */
 let giftN=0;
 function checkGift(){const L=SV.login,di=dayIdx();if(L.d===di)return false;const s=L.d===di-1?L.s%7+1:1;giftN=GIFT[s-1];
  $('gDay').textContent=TX.giftDay(s);$('gDays').innerHTML=GIFT.map((g,i)=>`<div class="${i+1<s?'got':i+1===s?'now':''}">${TX.day}${i+1}<b>${g}</b></div>`).join('');
- $('gClaim').textContent=TX.claim(giftN);$('gDbl').textContent=TX.giftDbl(giftN);$('gDbl').classList.toggle('hide',!CG.ready);
+ $('gClaim').textContent=TX.claim(giftN);$('gDbl').textContent=TX.giftDbl(giftN);$('gDbl').classList.toggle('hide',!cg.adsOk());
  $('giftP').dataset.s=s;show('giftP');return true;}
 function claimGift(mult){const s=+$('giftP').dataset.s;SV.login={d:dayIdx(),s};SV.stars+=giftN*mult;updCoins();persist();sfx.best();toast(`+${giftN*mult} ★`);show('title');}
 
@@ -464,7 +472,7 @@ on('lbBack',()=>show('title'));
 on('againB',again);
 on('menuB',toTitle);
 on('contB',()=>cg.ad('rewarded',ok=>{if(ok)revive();}));
-on('dblB',()=>{if(dblUsed)return;cg.ad('rewarded',ok=>{if(!ok)return;dblUsed=true;SV.stars+=runStars;$('oStars').textContent='+'+runStars*2;$('dblB').classList.add('hide');updCoins();persist();sfx.best();});});
+on('dblB',()=>{if(dblUsed)return;cg.ad('rewarded',ok=>{if(!ok)return;dblUsed=true;SV.stars+=runStars;$('oStars').textContent='+'+runStars*2;toast(`+${runStars} ★`);$('dblB').classList.add('hide');updCoins();persist();sfx.best();});});
 on('gClaim',()=>claimGift(1));
 on('gDbl',()=>cg.ad('rewarded',ok=>claimGift(ok?2:1)));
 on('pauseB',()=>{if(state==='play'){state='paused';cg.stop();show('pauseP');}});
@@ -477,7 +485,8 @@ const titleOpen=()=>state==='title'&&!$('title').classList.contains('hide');
 // toucher n'importe où sur l'écran titre lance une partie : on joue en moins de 2 secondes
 function press(e){if(e.target.closest&&e.target.closest('button,input,.card'))return;AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(state==='play')launch();else if(titleOpen())startRun('solo');}
 addEventListener('pointerdown',press);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){e.preventDefault();AU.init();if(state==='play')launch();else if(!$('giftP').classList.contains('hide'))claimGift(1);else if(titleOpen())startRun('solo');else if(state==='over'&&!$('over').classList.contains('hide'))again();}if(e.code==='Escape'||e.code==='KeyP')$('pauseB').click();});
+['touchend','click'].forEach(ev=>addEventListener(ev,()=>{AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();},{passive:true}));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){e.preventDefault();AU.init();if(state==='play')launch();else if(!$('giftP').classList.contains('hide'))claimGift(1);else if(titleOpen())startRun('solo');else if(state==='over'&&!$('over').classList.contains('hide'))again();}if(e.code==='KeyP')$('pauseB').click();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')$('pauseB').click();});
 
 /* ---------- Lancement ---------- */

@@ -189,7 +189,9 @@ const setT=(id,t)=>{$(id).textContent=t;};
 /* ---------- CrazyGames SDK (seulement s'il est disponible) ---------- */
 const CG={sdk:null,ready:false};
 (function(){const s=document.createElement('script');s.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
- s.onload=async()=>{try{CG.sdk=window.CrazyGames.SDK;await CG.sdk.init();CG.ready=CG.sdk.environment!=='disabled';if(CG.ready){loadSave();if(state==='title')checkGift();try{const u=await CG.sdk.user.getUser();if(u&&u.username&&!store.get('ch_nameSet',false)){SV.name=u.username.slice(0,16);persist();}}catch(e){}}}catch(e){CG.ready=false;}};
+ s.onload=async()=>{try{CG.sdk=window.CrazyGames.SDK;await CG.sdk.init();CG.ready=CG.sdk.environment!=='disabled';if(CG.ready){loadSave();if(state==='title'&&SV.runs>0)checkGift();
+  // CrazyGames peut couper le son du jeu depuis son site : on suit ce réglage
+  try{AU.cgMute=!!CG.sdk.game.settings.muteAudio;AU.duck(false);CG.sdk.game.addSettingsChangeListener(st=>{AU.cgMute=!!st.muteAudio;AU.duck(false);});}catch(e){}try{const u=await CG.sdk.user.getUser();if(u&&u.username&&!store.get('ch_nameSet',false)){SV.name=u.username.slice(0,16);persist();}}catch(e){}}}catch(e){CG.ready=false;}};
  s.onerror=()=>{};document.head.appendChild(s);})();
 const cg={start(){try{CG.ready&&CG.sdk.game.gameplayStart();}catch(e){}},stop(){try{CG.ready&&CG.sdk.game.gameplayStop();}catch(e){}},happy(){try{CG.ready&&CG.sdk.game.happytime();}catch(e){}},
  ad(type,done){if(!CG.ready){done(false);return;}try{CG.sdk.ad.requestAd(type,{adStarted:()=>AU.duck(true),adFinished:()=>{AU.duck(false);done(true);},adError:()=>{AU.duck(false);done(false);}});}catch(e){done(false);}}};
@@ -239,9 +241,9 @@ function nextReward(){for(let L=SV.lvl+1;L<200;L++)if(LVR[L])return [L,LVR[L].sk
 function renderLvl(lId,barId,nextId){$(lId).textContent=TX.lvl(SV.lvl);$(barId).style.width=Math.min(100,SV.xp/xpNeed(SV.lvl)*100)+'%';if(nextId){const n=nextReward();$(nextId).textContent=n?TX.next(n[0],n[1]):'';}}
 
 /* ---------- Son ---------- */
-const AU={ctx:null,muted:false,master:null,
- init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:0.6;this.master.connect(this.ctx.destination);}catch(e){}},
- duck(on){if(this.master)this.master.gain.value=on||this.muted?0:0.6;},
+const AU={ctx:null,muted:false,cgMute:false,master:null,
+ init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=this.muted||this.cgMute?0:0.6;this.master.connect(this.ctx.destination);}catch(e){}},
+ duck(on){if(this.master)this.master.gain.value=on||this.muted||this.cgMute?0:0.6;},
  tone(f,d,type='sine',v=0.25,f2,delay=0){if(!this.ctx||this.muted)return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+0.05);},
  noise(d,v=0.2,fq=1200){if(!this.ctx||this.muted)return;const c=this.ctx,n=c.sampleRate*d,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;const g=c.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.master);s.start();}};
 const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -477,7 +479,7 @@ if(!NET.url())$('lbB').classList.add('hide');
 loadSave();resize();reset();state='title';show('title');if(SV.runs>0)checkGift();$('muteB').style.opacity=AU.muted?0.4:1;
 if(NET.url())NET.connect();
 requestAnimationFrame(loop);
-window.__CH={get C(){return C},get planets(){return planets},get state(){return state},get score(){return score},get SV(){return SV},get shields(){return shields},launch,startRun,die,addXp};
+window.__CH={get C(){return C},get planets(){return planets},get state(){return state},get score(){return score},get SV(){return SV},get shields(){return shields},launch,startRun,die,addXp,AU};
 }
 </script>
 </body>

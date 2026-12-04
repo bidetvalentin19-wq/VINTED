@@ -2,7 +2,7 @@
   "name": "comet-hop-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Classements et salons coop de Comet Hop",
+  "description": "Classement en ligne de Comet Hop",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },

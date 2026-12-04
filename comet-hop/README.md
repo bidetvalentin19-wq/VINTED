@@ -16,32 +16,32 @@ Ramasse les étoiles pour débloquer des comètes.
 
 Le texte du jeu s'affiche en français ou en anglais selon la langue du navigateur.
 
-## Nouveautés
+## Fonctionnalités
 
-- **Missions** : 3 objectifs à la fois (score, PARFAIT, étoiles, combo, sauts doubles, parties, zones). Chaque mission réussie donne des étoiles, puis elle est remplacée par une plus dure.
+- **Touche l'écran pour jouer** : sur l'écran titre, un toucher n'importe où lance la partie.
+- **PARFAIT** : vise le centre de la planète. Les PARFAIT d'affilée font monter le combo (bonus jusqu'à +5).
+- **Difficulté progressive** : planètes plus petites, plus loin, plus mobiles, et comète plus rapide au fil de la partie.
 - **Zones** : tous les 25 points, le ciel change de couleur (Aurore, Nébuleuse rose, Soleil rouge, Trou noir…).
 - **« Presque ! »** : si tu rates une planète de peu, le jeu te dit de combien de pixels.
-- **PARFAIT** : vise le centre de la planète. Les PARFAIT d'affilée font monter le combo (bonus jusqu'à +5).
-- **Défi du jour** : le même parcours pour tout le monde, chaque jour.
-- **Classement** : record de tous les temps, défi du jour, et coop. Ton pseudo est modifiable dans l'écran Classement.
-- **Coop** : crée un salon, donne le code de 4 lettres à tes amis (4 joueurs max). Tout le monde joue le même parcours et voit les autres comètes. Si tu tombes, un coéquipier te sauve en réussissant un PARFAIT dans les 10 secondes. La partie finit quand toute l'équipe est éliminée.
+- **Missions** : 3 objectifs à la fois qui rapportent des étoiles, de plus en plus durs.
+- **Niveaux** : chaque partie donne de l'XP (score + étoiles). Chaque niveau donne des étoiles ; certains débloquent une comète (niv. 5, 10, 15, 20) ou un effet (niv. 3, 7, 12).
+- **Cadeau du jour** : une récompense à chaque visite, qui grandit sur 7 jours d'affilée (10 → 80 étoiles). Sur CrazyGames : « x2 avec une pub ».
+- **Défi du jour** : le même parcours pour tout le monde. Une série de jours (🔥) donne un bonus d'étoiles, et ton meilleur essai du jour devient un **fantôme** à battre.
+- **Boutique** : comètes, effets d'explosion (Confettis, Étincelles, Étoiles) et bonus à améliorer :
+  - Aimant à étoiles (5 niveaux) ;
+  - Bouclier : te sauve d'une chute par partie, jusqu'à 3 (pas dans le défi du jour) ;
+  - Étoile chanceuse : jusqu'à 50 % de chance qu'une étoile compte double.
+- **Pubs récompensées** (seulement sur CrazyGames) : « Continuer », « Doubler les étoiles » en fin de partie, et cadeau du jour x2. Pub entre deux parties toutes les 3 parties.
+- **Classement en ligne** (record et défi du jour) : marche quand le serveur est en ligne, sinon il affiche « hors ligne » et tout le reste fonctionne.
 
-## Mettre en ligne le serveur (classement + coop)
+## Mettre en ligne le serveur du classement (optionnel)
 
-Sans serveur, le jeu marche quand même : solo, défi du jour et missions fonctionnent, et le classement affiche « Hors ligne ».
+Le serveur est dans le dossier `server/` (Node.js). Le plus simple : **Render.com**.
 
-Le serveur est dans le dossier `server/` (Node.js). Le plus simple : **Render.com** (gratuit pour commencer).
+1. Sur render.com : **New > Web Service**, choisis le dépôt GitHub.
+2. **Root Directory** : `comet-hop/server`. **Build command** : `npm install`. **Start command** : `npm start`.
+3. Render te donne une adresse comme `https://comet-hop-xxxx.onrender.com`.
+4. Dans `index.html`, tout en haut du script : `const SERVER_URL='wss://comet-hop-xxxx.onrender.com';` (avec **wss://**).
+5. Refais le zip et renvoie-le sur CrazyGames.
 
-1. Mets ce dépôt sur GitHub (c'est déjà le cas).
-2. Sur render.com : **New > Web Service**, choisis le dépôt.
-3. **Root Directory** : `comet-hop/server`. **Build command** : `npm install`. **Start command** : `npm start`.
-4. Render te donne une adresse comme `https://comet-hop-xxxx.onrender.com`.
-5. Dans `index.html`, tout en haut du script, mets :
-   `const SERVER_URL='wss://comet-hop-xxxx.onrender.com';` (avec **wss://**, pas https://).
-6. Refais le zip et renvoie-le sur CrazyGames.
-
-À savoir :
-- Sur l'offre gratuite de Render, le serveur s'endort après 15 minutes sans joueur et les scores sont effacés à chaque redémarrage. Pour garder les scores, prends l'offre payante avec un disque (variable `DATA_FILE`, par exemple `/data/scores.json`).
-- Vercel ne marche pas pour ce serveur (pas de WebSocket). Railway ou Fly.io marchent aussi.
-
-Pour tester sur ton ordinateur : `cd server && npm install && npm start`, puis ouvre `index.html?server=ws://localhost:8080` dans deux onglets.
+Sur l'offre gratuite, le serveur s'endort après 15 minutes et les scores sont effacés à chaque redémarrage. Vercel ne marche pas (pas de WebSocket).

@@ -64,13 +64,16 @@ Le serveur est dans le dossier `server/` (Node.js). Le plus simple : **Render.co
 
 Sur l'offre gratuite, le serveur s'endort après 15 minutes et les scores sont effacés à chaque redémarrage. Vercel ne marche pas (pas de WebSocket).
 
-## Images pour CrazyGames
+## Images et vidéos pour CrazyGames
 
-Dans `promo/` :
-- `cover-1920x1080.png` : image paysage 16:9
-- `cover-800x1200.png` : image portrait 2:3
-- `cover-800x800.png` : image carrée 1:1
-- `logo.png` : logo du jeu, fond transparent (1200×560)
+Tout est dans `promo/crazygames/`, numéroté dans l'ordre du formulaire :
+1. `1-couverture-paysage-16x9-1920x1080.png` : Paysage 16:9
+2. `2-couverture-portrait-2x3-800x1200.png` : Portrait 2:3
+3. `3-couverture-carre-1x1-800x800.png` : Carré 1:1
+4. `4-video-paysage-1920x1080.mp4` : Vidéo paysage (18 s, sans son)
+5. `5-video-portrait-1080x1620.mp4` : Vidéo portrait 2:3 (18 s, sans son)
+- `logo-transparent-1200x560.png` : logo, si on te le demande
 
-Elles sont dessinées par `promo/cover.html` avec le style du jeu (mêmes planètes, comète et police).
-Pour les refaire en une autre taille : ouvre `cover.html?w=LARGEUR&h=HAUTEUR` (ou `?logo=1`) dans Chrome et fais une capture.
+Les images sont dessinées par `promo/cover.html` avec le style du jeu. Les vidéos montrent une vraie partie à vitesse réelle
+(un robot joue comme un bon joueur), commencent par l'image de couverture, sans son, sans curseur et sans texte publicitaire,
+comme le demandent les règles CrazyGames.

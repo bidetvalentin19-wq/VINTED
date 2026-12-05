@@ -197,9 +197,9 @@ if(matchMedia('(pointer:fine)').matches){TX.hint=FR?'Clique ou appuie sur Espace
 /* ---------- CrazyGames SDK (seulement s'il est disponible) ---------- */
 const CG={sdk:null,ready:false};
 (function(){const s=document.createElement('script');s.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
- s.onload=async()=>{try{CG.sdk=window.CrazyGames.SDK;await CG.sdk.init();CG.ready=CG.sdk.environment!=='disabled';if(CG.ready){cg.sync();loadSave();if(state==='title'&&SV.runs>0)checkGift();
+ s.onload=async()=>{try{CG.sdk=window.CrazyGames.SDK;await CG.sdk.init();CG.ready=true;cg.sync();if(CG.sdk.environment==='disabled'){CG.noData=true;CG.noAds=true;}{loadSave();if(state==='title'&&SV.runs>0)checkGift();
   // CrazyGames peut couper le son du jeu depuis son site : on suit ce réglage
-  try{AU.cgMute=!!CG.sdk.game.settings.muteAudio;AU.duck(false);CG.sdk.game.addSettingsChangeListener(st=>{AU.cgMute=!!st.muteAudio;AU.duck(false);});}catch(e){}try{const u=await CG.sdk.user.getUser();if(u&&u.username&&!store.get('ch_nameSet',false)){SV.name=u.username.slice(0,16);persist();}}catch(e){}}}catch(e){CG.ready=false;}};
+  try{AU.cgMute=!!CG.sdk.game.settings.muteAudio;AU.duck(false);CG.sdk.game.addSettingsChangeListener(st=>{AU.cgMute=!!st.muteAudio;AU.duck(false);});}catch(e){}try{const u=await CG.sdk.user.getUser();if(u&&u.username&&!store.get('ch_nameSet',false)){SV.name=u.username.slice(0,16);persist();}}catch(e){}}}catch(e){CG.ready=false;console.warn('CrazyGames SDK init failed',e);}};
  s.onerror=()=>{};document.head.appendChild(s);})();
 // gameplayStart / gameplayStop : on retient si une partie est en cours, et on prévient CrazyGames
 // dès que son SDK est prêt (même si le joueur a lancé une partie avant la fin du chargement du SDK)
@@ -211,8 +211,8 @@ const cg={playing:false,sent:false,
   try{CG.sdk.ad.requestAd(type,{adStarted:()=>AU.duck(true),adFinished:()=>end(true),adError:()=>end(false)});}catch(e){end(false);}}};
 
 /* ---------- Sauvegarde ---------- */
-const store={get(k,d){try{const v=(CG.ready&&CG.sdk.data)?CG.sdk.data.getItem(k):localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
- set(k,v){try{const s=JSON.stringify(v);if(CG.ready&&CG.sdk.data)CG.sdk.data.setItem(k,s);else localStorage.setItem(k,s);}catch(e){}}};
+const store={get(k,d){try{const v=(CG.ready&&!CG.noData&&CG.sdk.data)?CG.sdk.data.getItem(k):localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+ set(k,v){try{const s=JSON.stringify(v);if(CG.ready&&!CG.noData&&CG.sdk.data)CG.sdk.data.setItem(k,s);else localStorage.setItem(k,s);}catch(e){}}};
 // Comètes : p = prix en étoiles, lv = débloquée en montant de niveau
 const SKINS=[{c:'#4ef0ff',t:'#4ef0ff',p:0},{c:'#ff4f9a',t:'#ff4f9a',p:15},{c:'#ffd23f',t:'#ff8a00',p:30},{c:'#7dff6a',t:'#00c2a8',p:60},{c:'#ffffff',t:'#9b8cff',p:100},{c:'#ff6b3d',t:'#ffd23f',p:150},{c:'#b98cff',t:'#ff4f9a',p:220},{c:'#ffffff',t:'rainbow',p:300},
  {c:'#ffb347',t:'fire',lv:5},{c:'#e6fbff',t:'#7fd3ff',lv:10},{c:'#c9b8ff',t:'galaxy',lv:15},{c:'#ffe27a',t:'gold',lv:20}];

@@ -60,6 +60,22 @@ Conséquence : **ce qui fait gagner de l'argent, c'est de réussir le Basic Laun
 - Sauvegarde : **module Data du SDK** (le mieux), sinon un serveur lié au compte CrazyGames, sinon LocalStorage.
 - Si le jeu collecte des données personnelles en dehors du SDK : ajouter une mention de confidentialité.
 
+## 2 bis. Revue qualité : ce qui a fait refuser Comet Hop la 1re fois (à vérifier sur chaque jeu)
+
+Règles : docs.crazygames.com/requirements/quality. Le jeu marchait, mais il a été refusé pour la qualité. Corrections faites :
+- **Le jeu doit être grand et lisible dans le cadre 16:9 sur ordinateur** (907×510, 800×450, 1366×768).
+  Un jeu vertical réduit à la hauteur de l'écran devient minuscule : agrandir l'échelle en paysage (`S=min(CW/420, CH/600)`),
+  et utiliser les côtés vides (ex. icône des contrôles à droite).
+- **Taille de texte minimale** : aucun texte en dessous de 13-16 px, quelle que soit l'échelle (fonction `fpx(base,min)`).
+- **Tutoriel visuel**, pas seulement du texte : icône souris + barre espace sur ordinateur, doigt sur tactile, qui pulse puis disparaît.
+  Textes adaptés : « Click » sur ordinateur, « Tap » sur tactile.
+- **Objectif clair pendant la partie** : record à battre affiché sous le score (« BEST 14 » → « NEW BEST! »).
+- **Musique** : un jeu sans musique paraît pas fini. Musique d'ambiance douce générée (Web Audio), coupée par le bouton son et par le SDK.
+- **Sons agréables** : pas de sons « carrés » agressifs.
+- **Rien ne cache le jeu** : messages (missions) en bas pendant la partie, pas sur le score.
+- Tous les écrans (titre, fin de partie, boutique) tiennent en entier à 800×450, sans bouton collé au bord.
+- Avant de redéposer : captures Playwright aux 3 tailles 16:9 + téléphone, et regarder chaque capture.
+
 ## 3. SDK CrazyGames (HTML5, v3)
 
 Script : `https://sdk.crazygames.com/crazygames-sdk-v3.js`, puis `await CrazyGames.SDK.init()`.
@@ -130,6 +146,7 @@ Si un robot joue pour la vidéo, il doit jouer comme un bon humain, pas parfaite
 Avec Playwright (Chromium) :
 1. Chargement et 0 erreur sur ordinateur, iPhone, Android, iPad, en portrait **et** en paysage.
 2. Aucun bouton ni texte coupé (surtout téléphone en paysage), pas de barre de défilement.
+   Captures à 907×510, 800×450, 1366×768 : le jeu doit être grand et lisible (voir section 2 bis).
 3. Faux SDK CrazyGames : `gameplayStart` envoyé même si le SDK charge lentement, ordre start/stop correct,
    sauvegarde dans le module Data, sourdine respectée, pubs : rien avec `ADS=false`, pas de récompense si la pub échoue.
 4. Équilibrage avec des robots plus ou moins bons : le jeu devient plus dur mais reste faisable.

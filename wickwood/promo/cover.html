@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Wickwood cover</title>
+<style>
+/* Images de présentation pour CrazyGames, dessinées avec les vrais dessins du jeu (../js/art.js).
+   cover.html?w=1920&h=1080  |  ?w=800&h=1200  |  ?w=800&h=800  |  ?logo=1 (logo seul, fond transparent) */
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(../fredoka.woff2) format("woff2")}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/art.js"></script>
+<script>
+const q=new URLSearchParams(location.search),LOGO=q.has('logo');
+const W=+(q.get('w')||(LOGO?1200:1920)),H=+(q.get('h')||(LOGO?520:1080));
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+const land=W>H*1.2,port=H>W*1.2;
+const U=land?H/620:port?W/560:W/600;      // 1 unité du jeu = U pixels
+const T=1.7;                               // instant de l'animation figé
+
+function title(cx,cy,size){g.save();g.textAlign='center';g.textBaseline='middle';g.font=`700 ${size}px Fredoka`;g.lineJoin='round';
+ g.shadowColor='rgba(255,170,60,.75)';g.shadowBlur=size*0.35;g.fillStyle='#ffb347';g.fillText('Wickwood',cx,cy);g.shadowBlur=0;
+ g.strokeStyle='#3a1a08';g.lineWidth=size*0.16;g.strokeText('Wickwood',cx,cy+size*0.07);
+ g.strokeStyle='#7a3b12';g.lineWidth=size*0.11;g.strokeText('Wickwood',cx,cy);
+ const gr=g.createLinearGradient(0,cy-size*0.45,0,cy+size*0.45);gr.addColorStop(0.1,'#fff6cf');gr.addColorStop(0.55,'#ffd86b');gr.addColorStop(1,'#ff9a3d');
+ g.fillStyle=gr;g.fillText('Wickwood',cx,cy);g.restore();}
+
+function scene(){buildArt();
+ // tout est placé en « unités jeu » autour du centre de l'image
+ const vw=W/U/2,vh=H/U/2;g.save();g.translate(W/2,H/2);g.scale(U,U);
+ g.fillStyle=g.createPattern(GROUND,'repeat');g.fillRect(-vw,-vh,vw*2,vh*2);
+ const r=srand(5);
+ const wick=land?{x:0,y:vh*0.5}:port?{x:0,y:vh*0.35}:{x:0,y:vh*0.42};
+ const lan=land?[{x:-vw*0.55,y:vh*0.45},{x:vw*0.56,y:vh*0.5}]:port?[{x:-vw*0.62,y:vh*0.1},{x:vw*0.62,y:vh*0.6}]:[{x:-vw*0.62,y:vh*0.42},{x:vw*0.62,y:vh*0.5}];
+ lan.forEach(L=>Object.assign(L,{lit:true,hp:1,max:1,relight:0}));
+ // décors
+ for(let i=0;i<40;i++){const x=(r()*2-1)*vw,y=(r()*2-1)*vh;if(Math.hypot(x-wick.x,y-wick.y)<120)continue;if(r()<0.35)drawMushroom(g,x,y,12+r()*8,pick2(r,['#4ff0ff','#ff6fd8','#9dff6a']),T);else drawRock(g,x,y,10+r()*12);}
+ const list=[];
+ // arbres sur les côtés et en haut (le centre reste dégagé pour le titre et Wick)
+ const TP=[];for(let i=0;i<60;i++){const x=(r()*2-1)*(vw+60),y=(r()*2-1)*(vh+80);
+  if(Math.abs(x)<vw*0.42&&y>-vh*0.35)continue;if(lan.some(L=>Math.hypot(L.x-x,L.y-y)<110))continue;if(TP.some(t=>Math.hypot(t.x-x,t.y-y)<85))continue;TP.push({x,y,s:r()*8|0});}
+ for(const t of TP)list.push({y:t.y,f:()=>{const S=TREES[t.s];g.drawImage(S.c,t.x-S.ox,t.y-S.oy);}});
+ for(const L of lan)list.push({y:L.y,f:()=>drawLantern(g,L,T)});
+ // les ombres arrivent de partout
+ const E=[];const ring=[[-0.85,-0.1,'wisp'],[-0.7,0.85,'crawler'],[0.85,-0.05,'moth'],[0.78,0.9,'wisp'],[-0.3,0.95,'splitter'],[0.32,0.98,'wisp'],[-0.92,0.55,'moth'],[0.95,0.4,'spitter'],[0.5,-0.2,'wisp'],[-0.5,-0.25,'wisp']];
+ for(const [fx,fy,k] of ring){const e={k,x:fx*vw,y:fy*vh,r:{wisp:16,crawler:24,moth:13,splitter:19,spitter:17}[k]*1.25,ph:fx*7+fy*3,flash:0,burn:0};E.push(e);list.push({y:e.y,f:()=>drawShade(g,e,T)});}
+ list.push({y:wick.y,f:()=>drawWick(g,wick.x,wick.y,62,T,0,{look:-0.3})});
+ list.sort((a,b)=>a.y-b.y);for(const o of list)o.f();
+ g.restore();
+ // obscurité
+ const D=document.createElement('canvas');D.width=W;D.height=H;const d=D.getContext('2d');d.fillStyle='rgba(4,7,20,.86)';d.fillRect(0,0,W,H);d.globalCompositeOperation='destination-out';
+ const sx=x=>W/2+x*U,sy=y=>H/2+y*U;
+ const hole=(x,y,rr,a=1)=>{const gr=d.createRadialGradient(sx(x),sy(y),0,sx(x),sy(y),rr*U);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(0.55,`rgba(0,0,0,${a*0.75})`);gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.beginPath();d.arc(sx(x),sy(y),rr*U,0,7);d.fill();};
+ hole(wick.x,wick.y-40,240);for(const L of lan)hole(L.x,L.y-60,190);
+ hole(0,-vh*0.45,Math.min(vw,vh)*0.9,0.55);   // un peu de lune derrière le titre
+ g.drawImage(D,0,0);
+ // halos chauds, yeux, braises, lucioles
+ g.save();g.globalCompositeOperation='lighter';
+ const warm=(x,y,rr,c)=>{const gr=g.createRadialGradient(sx(x),sy(y),0,sx(x),sy(y),rr*U);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(sx(x),sy(y),rr*U,0,7);g.fill();};
+ warm(wick.x,wick.y-70,200,'rgba(255,150,50,.35)');for(const L of lan)warm(L.x,L.y-77,130,'rgba(255,150,60,.3)');
+ for(const e of E){const rr=e.r*U,es=rr*0.17;g.fillStyle=SH[e.k].rim+'cc';for(const s of [-1,1]){g.beginPath();g.arc(sx(e.x)+s*rr*0.32,sy(e.y)-rr*0.12,es*1.4,0,7);g.fill();}}
+ for(let i=0;i<46;i++){const a=r()*6.283,dd=60+r()*170,x=wick.x+Math.cos(a)*dd,y=wick.y-60+Math.sin(a)*dd*0.8,s=(2+r()*3)*U;g.fillStyle=r()<0.5?'rgba(255,190,90,.9)':'rgba(255,120,50,.8)';g.beginPath();g.arc(sx(x),sy(y),s,0,7);g.fill();}
+ for(let i=0;i<10;i++){const x=(r()*2-1)*vw,y=(r()*2-1)*vh*0.9;const gr=g.createRadialGradient(sx(x),sy(y),0,sx(x),sy(y),16*U);gr.addColorStop(0,'rgba(220,255,120,.8)');gr.addColorStop(1,'rgba(220,255,120,0)');g.fillStyle=gr;g.beginPath();g.arc(sx(x),sy(y),16*U,0,7);g.fill();}
+ g.restore();
+ // titre
+ if(land)title(W*0.5,H*0.33,H*0.2);else if(port)title(W*0.5,H*0.3,W*0.2);else title(W*0.5,H*0.32,W*0.18);}
+
+function logo(){g.font='700 100px Fredoka';const per=g.measureText('Wickwood').width/100;const size=Math.min(H*0.62,W*0.86/per);title(W/2,H*0.55,size);}
+document.fonts.load('700 80px Fredoka').then(()=>{LOGO?logo():scene();document.title='ready';});
+</script></body></html>

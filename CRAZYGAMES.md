@@ -90,6 +90,9 @@ Pour les prochains jeux, viser dès le départ :
 - Le message de refus arrive dans **Notifications** sur la page du jeu (developer.crazygames.com), et il est souvent très général.
 - Renvoyer le même jeu avec de petites retouches donne le même résultat : il faut un changement visible au premier coup d'œil.
 
+Suite donnée : nouveau jeu **Wickwood** (`wickwood/`), conçu avec ces leçons : ambiance lumière/obscurité soignée, personnage animé,
+10 nuits avec boss, 10 améliorations en cours de partie, atelier permanent, 8 flammes à débloquer.
+
 ## 3. SDK CrazyGames (HTML5, v3)
 
 Script : `https://sdk.crazygames.com/crazygames-sdk-v3.js`, puis `await CrazyGames.SDK.init()`.

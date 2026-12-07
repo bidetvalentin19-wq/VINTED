@@ -76,6 +76,20 @@ Règles : docs.crazygames.com/requirements/quality. Le jeu marchait, mais il a �
 - Tous les écrans (titre, fin de partie, boutique) tiennent en entier à 800×450, sans bouton collé au bord.
 - Avant de redéposer : captures Playwright aux 3 tailles 16:9 + téléphone, et regarder chaque capture.
 
+## 2 ter. Deuxième refus de Comet Hop (5 décembre 2026) : le niveau attendu est plus haut que « propre et sans bug »
+
+Message reçu : « The overall quality of the game does not yet meet the expectations of our platform ».
+Le jeu était pourtant sans bug, lisible en 16:9, avec tutoriel visuel, musique, SDK, sauvegarde, missions, boutique…
+Conclusion : un jeu « un seul clic » dessiné avec des formes simples (ronds, dégradés) a l'air d'un prototype à côté du catalogue CrazyGames.
+Pour les prochains jeux, viser dès le départ :
+- **Une vraie direction artistique** : décors en plusieurs couches, personnages et objets dessinés (sprites), animations, effets (« juice »).
+  Des formes géométriques seules ne suffisent pas.
+- **De la profondeur** : plusieurs mécaniques qui s'enchaînent, des niveaux ou des situations variées, une progression qui change la façon de jouer.
+  Le but affiché par CrazyGames est plus de 10 minutes de jeu en moyenne : il faut du contenu pour ça.
+- **Une idée qu'on ne confond pas** avec des jeux connus (le principe « sauter d'orbite en orbite » est très répandu).
+- Le message de refus arrive dans **Notifications** sur la page du jeu (developer.crazygames.com), et il est souvent très général.
+- Renvoyer le même jeu avec de petites retouches donne le même résultat : il faut un changement visible au premier coup d'œil.
+
 ## 3. SDK CrazyGames (HTML5, v3)
 
 Script : `https://sdk.crazygames.com/crazygames-sdk-v3.js`, puis `await CrazyGames.SDK.init()`.

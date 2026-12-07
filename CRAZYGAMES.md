@@ -157,6 +157,12 @@ Si un robot joue pour la vidéo, il doit jouer comme un bon humain, pas parfaite
 - Raisons de revenir : cadeau du jour, défi du jour, missions, niveaux, objets à débloquer.
 - Une image de couverture claire et colorée qui montre le jeu (c'est le CTR, jugé au Basic Launch).
 - Multijoueur : 2× plus de joueurs qui reviennent, mais beaucoup plus de travail (serveur, salons, règles en plus). À garder pour plus tard.
+- **Regarder la page « Hot » de CrazyGames avant de choisir un genre.** Le 7 décembre 2026, elle était pleine de jeux idle / tycoon
+  (Bid Boss, Potato Peeler Tycoon, Farm Ring Idle, Sunrise Mall Tycoon…). Wickwood (survie de nuit, genre déjà occupé) a été jugé « pas fou » :
+  on est passé à **Quackworks Tycoon** (`quackworks/`), une usine de canards en caoutchouc en idle tycoon.
+- Idle tycoon : régler l'économie avec un robot qui joue des heures en accéléré (temps pour chaque nouvelle chaîne, prestige qui vaut le coup),
+  et toujours afficher un objectif suivant avec sa récompense.
+- En 16:9 (iframe 907x510, 800x450) : mettre l'argent et l'objectif dans les colonnes à gauche, jamais par-dessus le jeu.
 
 ## 8. Vérifications avant chaque dépôt (ce que Claude fait)
 
